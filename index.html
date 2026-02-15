@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Para mi amor 🌷</title>
+  <style>
+    /* --- AQUÍ PEGUÉ TU CSS --- */
+    :root { --rosa: #ffe4e1; --rosa-fuerte: #ff4d6d; --marron: #5d4037; }
+    * { box-sizing: border-box; }
+    body, html { margin: 0; padding: 0; height: 100%; font-family: 'Poppins', sans-serif; overflow: hidden; background: var(--rosa); }
+    #app { position: relative; width: 100%; height: 100vh; display: flex; justify-content: center; align-items: center; }
+    .pantalla { display: none; flex-direction: column; align-items: center; width: 90%; max-width: 500px; animation: fadeIn 0.5s ease; }
+    .pantalla.activa { display: flex; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    .tarjeta-login, .ventanita, .hoja-carta { background: white; padding: 30px; border-radius: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); text-align: center; width: 100%; }
+    input { width: 100%; padding: 12px; margin-bottom: 15px; border: 1px solid #ddd; border-radius: 10px; }
+    button { background: var(--rosa-fuerte); color: white; border: none; padding: 12px 25px; border-radius: 10px; cursor: pointer; font-weight: bold; }
+    .grid-ventanitas { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; width: 100%; margin-top: 15px; }
+    .ventanita { padding: 15px; font-size: 0.9rem; cursor: pointer; transition: 0.3s; border: 2px solid transparent; }
+    .ventanita:hover { border-color: var(--rosa-fuerte); }
+    .libro-box { width: 180px; height: 260px; perspective: 1000px; margin-bottom: 20px; cursor: pointer;}
+    .libro-cuerpo { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: 1s; }
+    .tapa { position: absolute; width: 100%; height: 100%; background: var(--marron); border-radius: 2px 10px 10px 2px; color: white; display: flex; align-items: center; justify-content: center; transform-origin: left; z-index: 2; transition: 1s; padding: 10px; text-align: center; }
+    .paginas { position: absolute; top: 5px; left: 10px; width: 85%; height: 95%; background: #eee; z-index: 1; }
+    .libro-box:hover .tapa { transform: rotateY(-140deg); }
+    .capa-modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: flex; justify-content: center; align-items: center; z-index: 100; }
+    .heart-corner { position: absolute; font-size: 20px; }
+    .top-l { top: 10px; left: 10px; } .top-r { top: 10px; right: 10px; }
+    .bot-l { bottom: 10px; left: 10px; } .bot-r { bottom: 10px; right: 10px; }
+    .box-btns { display: flex; flex-direction: column; gap: 20px; align-items: center; margin-top: 20px; }
+    .capa-flores { position: absolute; top:0; left:0; width:100%; height:100%; pointer-events:none; }
+    .btn-volver { margin-top: 15px; background: #555; }
+  </style>
+</head>
+<body>
+
+<div id="app">
+  <div class="capa-flores" id="flores"></div>
+  
+  <section id="vista-login" class="pantalla activa">
+    <div class="tarjeta-login">
+      <h1>Para que entres al amor 🌷</h1>
+      <p style="color:#888; font-size:0.8rem;">Ingresa para ver tu regalo</p>
+      <input type="text" id="usuario" placeholder="Usuario..." autocomplete="off">
+      <input type="password" id="clave" placeholder="Fecha especial (ddmm)...">
+      <button onclick="intentarLogin()">Entrar a la perdición amor</button>
+      <p id="error-msg" style="display:none; color:red; font-size:0.8rem; margin-top:10px;">Datos incorrectos</p>
+    </div>
+  </section>
+
+  <section id="vista-mensaje" class="pantalla">
+    <h2 style="text-align:center; color:#800f2f;">Nadie te va a amar tanto como yo para programarte esto.</h2>
+  </section>
+
+  <section id="vista-seleccion" class="pantalla">
+    <h2 style="color:var(--rosa-fuerte); text-align:center;">Elige un capítulo para que leas nuestro amor ✨</h2>
+    <div class="grid-ventanitas" id="grid-ventanitas"></div>
+  </section>
+
+  <section id="vista-libro" class="pantalla">
+    <div id="contenedor-libro-solo"></div>
+    <button class="btn-volver" onclick="irAlMenu()">⬅ Volver atrás</button>
+  </section>
+
+  <div id="modal-carta" class="capa-modal" style="display:none">
+    <div class="hoja-carta">
+      <span class="heart-corner top-l">❤️</span><span class="heart-corner top-r">❤️</span>
+      <span class="heart-corner bot-l">❤️</span><span class="heart-corner bot-r">❤️</span>
+      <p id="texto-carta-p" style="line-height:1.5;"></p>
+      <button onclick="cerrarModales()">Cerrar</button>
+    </div>
+  </div>
+
+  <div id="modal-pregunta" class="capa-modal" style="display:none">
+    <div class="hoja-carta">
+      <h3 id="pregunta-h3">¿Me amas tanto como yo a ti?</h3>
+      <div class="box-btns">
+        <button id="btn-si" onclick="mostrarVictoria()">SÍ</button>
+        <button id="btn-no" onmouseover="escaparNo()">NO</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-victoria" class="capa-modal" style="display:none">
+    <div class="hoja-carta" style="border: 2px solid var(--rosa-fuerte);">
+      <h2>Igualmente no tenías otra opción amor 🎉</h2>
+      <p>Sabía que me amabas mucho, amor. Eres mi persona favorita.</p>
+      <button onclick="cerrarModales()">Te amo mucho</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // --- AQUÍ PEGUÉ TU JS ---
+  const floresCont = document.getElementById('flores');
+  setInterval(() => {
+    const f = document.createElement('span');
+    f.style.cssText = `position:absolute; bottom:-50px; left:${Math.random()*100}vw; font-size:25px;`;
+    f.innerText = Math.random() > 0.5 ? '🌷' : '🪷';
+    floresCont.appendChild(f);
+    const a = f.animate([{transform:'translateY(0)',opacity:0},{opacity:1,offset:0.1},{transform:'translateY(-110vh)',opacity:0}], 6000);
+    a.onfinish = () => f.remove();
+  }, 500);
+
+  function intentarLogin() {
+    const u = document.getElementById('usuario').value.toLowerCase();
+    const c = document.getElementById('clave').value;
+    // TUS DATOS: gaby25val / 2502
+    if(u === "gaby25val" && c === "2502") {
+      cambiarPantalla('vista-login', 'vista-mensaje');
+      setTimeout(() => { cambiarPantalla('vista-mensaje', 'vista-seleccion'); }, 3000);
+    } else { document.getElementById('error-msg').style.display = 'block'; }
+  }
+
+  function cambiarPantalla(idOcultar, idMostrar) {
+    document.getElementById(idOcultar).classList.remove('activa');
+    document.getElementById(idMostrar).classList.add('activa');
+  }
+
+  const titulos = ["Primer mensaje", "Tu Sonrisa", "Nuestras Risas", "Por qué te elijo", "Lo que Amo de ti", "Cosas de amor", "Mini Carta", "Mis Sueños", "EL ESPECIAL"];
+  const cartas = [
+    "Fue el momento más mágico del mundo. porque si nunca hubieras mandado ese mensaje no hubiera podido conocer al amor de mi vida, amo cada parte de ti mi sol gracias a ti hoy sabemos que somos una para la otra. te amo",
+    "tu sonrisa es lo que mas amo, amo verte sonreir porque cada risa tuya es como decir que me amas y aunque sean pocas las veces que sonries amo cuando lo haces.",
+    "Nunca me cansare de reirme contigo amor, no importa el tema siempre vamos a reirnos por mas tonto que sea.",
+    "te amo mi amor y siempre seras tu, porque elegirte es como elegir amar de verdad quiero que siempre seamos nosostras porque jamas elegiria a nadie mas que no fueras tu mi amor.",
+    "Amo todo de ti, hasta esas partes que no te gustan porque yo amo lo bueno y lo malo porque el amor que tenemos no se basa en la perfeccion amor.",
+    "nada podra cambiar todo el amor que siento por ti, porque cada dia crece mas muchisimo mas mi amor.",
+    "Eres mi persona favorita, eres mi todo te daria mi corazon si algun dia te hace falta mi amor porque te amo dentro y fuera de lo humanamente posible.",
+    "tal vez no soy tu primer amor pero te prometo ser el ultimo mi amor, te amo."
+  ];
+
+  const grid = document.getElementById('grid-ventanitas');
+  titulos.forEach((t, i) => {
+    const v = document.createElement('div');
+    v.className = 'ventanita';
+    v.innerText = t;
+    v.onclick = () => verLibro(i, t);
+    grid.appendChild(v);
+  });
+
+  function verLibro(i, t) {
+    cambiarPantalla('vista-seleccion', 'vista-libro');
+    const color = i === 8 ? '#d81b60' : '#5d4037';
+    const clickAccion = i === 8 ? 'abrirPregunta()' : `abrirCarta(${i})`;
+    document.getElementById('contenedor-libro-solo').innerHTML = `
+      <div class="libro-box" onclick="${clickAccion}">
+        <div class="libro-cuerpo">
+          <div class="tapa" style="background:${color}">${t}</div>
+          <div class="paginas"></div>
+        </div>
+      </div>`;
+  }
+
+  function irAlMenu() { cambiarPantalla('vista-libro', 'vista-seleccion'); }
+  function abrirCarta(i) { document.getElementById('texto-carta-p').innerText = cartas[i]; document.getElementById('modal-carta').style.display = 'flex'; }
+  function abrirPregunta() { document.getElementById('modal-pregunta').style.display = 'flex'; }
+  function cerrarModales() { document.querySelectorAll('.capa-modal').forEach(m => m.style.display = 'none'); }
+
+  let siEscala = 1;
+  function escaparNo() {
+    const no = document.getElementById('btn-no');
+    const si = document.getElementById('btn-si');
+    no.style.position = 'absolute';
+    no.style.left = Math.random() * 80 + '%';
+    no.style.top = Math.random() * 80 + '%';
+    siEscala += 0.4;
+    si.style.transform = `scale(${siEscala})`;
+    document.getElementById('pregunta-h3').innerText = "¿Seguro que no me amas? 🥺";
+  }
+
+  function mostrarVictoria() { cerrarModales(); document.getElementById('modal-victoria').style.display = 'flex'; }
+</script>
+</body>
+</html>
